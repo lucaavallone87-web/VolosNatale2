@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buon Natale dai Volontari Bruscianesi</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin:0; background:#fff; color:#8f0d12; font-family:Georgia,"Times New Roman",serif; text-align:center; overflow-x:hidden; }
+  main { max-width:30rem; margin:0 auto; padding:1rem 1.25rem 2.5rem; }
+  img { width:100%; height:auto; display:block; animation: entra 1.2s cubic-bezier(.2,.9,.3,1.3) both, dondola 5s ease-in-out 1.2s infinite; }
+  h1 { font-size:1.65rem; line-height:1.3; margin:.75rem 0 1.5rem; text-wrap:balance; }
+  h1 span { display:inline-block; animation: parola .6s ease-out both; }
+  button, a.scarica { display:block; box-sizing:border-box; width:100%; padding:1rem; margin-bottom:.75rem; border-radius:3rem; border:2px solid #b5121b; font:bold 1.15rem Georgia,serif; text-decoration:none; cursor:pointer; }
+  button { background:#b5121b; color:#fff; }
+  a.scarica { background:#fff; color:#b5121b; }
+  button:focus-visible, a:focus-visible { outline:3px solid #c99a2e; outline-offset:3px; }
+  section:not([hidden]) { animation: sfuma .8s ease both; }
+  audio { width:100%; margin:.25rem 0 .75rem; }
+  p { color:#333; font-size:.95rem; line-height:1.5; }
+  [hidden] { display:none !important; }
+  .neve { position:fixed; top:-12px; border-radius:50%; background:#a9c7e8; opacity:.75; pointer-events:none; animation: cade linear infinite; }
+  @keyframes entra { from { opacity:0; transform:scale(.4) rotate(-25deg); } }
+  @keyframes dondola { 0%,100% { transform:rotate(0); } 25% { transform:rotate(2deg); } 75% { transform:rotate(-2deg); } }
+  @keyframes parola { from { opacity:0; transform:translateY(14px); } }
+  @keyframes sfuma { from { opacity:0; } }
+  @keyframes cade { to { transform:translate(30px,105vh); } }
+  @media (prefers-reduced-motion: reduce) { img, h1 span, section { animation:none; } .neve { display:none; } }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <img src="logo-volos.jpg" width="960" height="960" alt="Comitato Giglio Ortolano 1875, Volontari Bruscianesi 1978">
+    <h1>Dal 1978 non aspettiamo il Natale: lo accendiamo. Volontari Bruscianesi.</h1>
+  </div>
+  <section id="finale">
+    <button id="ascolta" type="button">Ascolta</button>
+    <audio id="traccia" controls preload="none"></audio>
+    <a class="scarica" id="scarica" href="#" download="VOLOS-CHRISTMAS-LIVE-2026.mp3">Scarica l’audio</a>
+    <p id="stato">Il file pesa circa 19 MB: meglio il Wi-Fi.</p>
+    <p id="suggerimento">Tocca lo schermo per attivare la musica 🎵</p>
+  </section>
+</main>
+<script>
+  const LINK_AUDIO = "audio-volos.mp3";
+  const $ = id => document.getElementById(id);
+  const audio = $("traccia"), bottone = $("ascolta"), stato = $("stato");
+  let intro = true;
+  const musica = new Audio("jingle-volos.mp3");
+  musica.loop = true; musica.volume = 0.6;
+  musica.addEventListener("playing", () => $("suggerimento").hidden = true);
+  const suona = () => { if (intro && musica.paused) musica.play().catch(() => {}); };
+  suona();
+  document.addEventListener("pointerup", suona);
+  document.addEventListener("keydown", suona);
+
+  audio.src = LINK_AUDIO; $("scarica").href = LINK_AUDIO;
+  bottone.addEventListener("click", () => {
+    intro = false; musica.pause(); $("suggerimento").hidden = true;
+    if (audio.paused) audio.play().catch(() => { stato.textContent = "Non riesco ad avviare l’audio. Controlla la connessione e riprova."; });
+    else audio.pause();
+  });
+  audio.addEventListener("play", () => { intro = false; musica.pause(); bottone.textContent = "Pausa"; });
+  audio.addEventListener("pause", () => bottone.textContent = "Ascolta");
+
+  const titolo = document.querySelector("h1");
+  const parole = titolo.textContent.split(" ");
+  titolo.textContent = "";
+  parole.forEach((t, i) => {
+    const span = document.createElement("span");
+    span.textContent = t;
+    span.style.animationDelay = (0.9 + i * 0.15) + "s";
+    titolo.append(span, " ");
+  });
+  for (let i = 0; i < 35; i++) {
+    const f = document.createElement("i"), d = 3 + Math.random() * 6;
+    f.className = "neve";
+    f.style.cssText = `left:${Math.random()*92}%;width:${d}px;height:${d}px;animation-duration:${7+Math.random()*8}s;animation-delay:-${Math.random()*15}s`;
+    document.body.append(f);
+  }
+</script>
+</body>
+</html>
